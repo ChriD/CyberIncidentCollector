@@ -61,26 +61,29 @@
                                  Fill="{DynamicResource AccentFillColorDefaultBrush}"
                                  Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}}"
                                  ToolTip="{x:Static res:Strings.Main_NewTip}" />
+                        <!-- Fixed two-line title and one info line: every row has the same height -->
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"
-                                   TextTrimming="CharacterEllipsis" MaxHeight="38"
+                                   TextTrimming="CharacterEllipsis" Height="38"
+                                   LineHeight="19" LineStackingStrategy="BlockLineHeight"
                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                     </DockPanel>
-                    <WrapPanel Margin="0,3,0,0">
-                        <Border Style="{StaticResource Tag}" Background="#FFB020"
+                    <DockPanel Margin="0,3,0,0" Height="20">
+                        <Border DockPanel.Dock="Left" Style="{StaticResource Tag}" Margin="0,0,6,0" Background="#FFB020"
                                 Visibility="{Binding HasKeyword, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Text="{Binding KeywordText, StringFormat='★ {0}'}" Foreground="#1A1A1A" FontSize="10" FontWeight="SemiBold" />
                         </Border>
-                        <Border Style="{StaticResource Tag}" Background="#C42B1C"
+                        <Border DockPanel.Dock="Left" Style="{StaticResource Tag}" Margin="0,0,6,0" Background="#C42B1C"
                                 Visibility="{Binding Exploited, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Text="{x:Static res:Strings.Tag_Exploited}" Foreground="White" FontSize="10" FontWeight="SemiBold" />
                         </Border>
-                        <TextBlock Text="{Binding Converter={StaticResource Meta}}" FontSize="11" Margin="0,0,0,4"
-                                   VerticalAlignment="Center"
+                        <TextBlock Text="{Binding Converter={StaticResource Meta}}" FontSize="11"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    </WrapPanel>
+                    </DockPanel>
                 </StackPanel>
 
-                <CheckBox Grid.Column="2" IsChecked="{Binding IsDone, Mode=OneWay}" Click="Done_Click"
+                <!-- Not focusable: a focused checkbox in a removed row makes the list scroll to another row -->
+                <CheckBox Grid.Column="2" IsChecked="{Binding IsDone, Mode=OneWay}" Click="Done_Click" Focusable="False"
                           MinWidth="0" Padding="0" Margin="8,2,0,0" VerticalAlignment="Top"
                           ToolTip="{x:Static res:Strings.Action_CheckOff}" />
             </Grid>

@@ -48,6 +48,29 @@ public sealed class Incident
     [JsonIgnore] public bool HasKeyword => MatchedKeywords.Count > 0;
     [JsonIgnore] public string KeywordText => string.Join(", ", MatchedKeywords);
 
+    /// <summary>Carries details loaded later (NVD, EPSS) over to the freshly fetched copy of the same incident.</summary>
+    public void TakeEnrichmentFrom(Incident previous)
+    {
+        if (!previous.Enriched || ReferenceEquals(previous, this)) return;
+
+        Cvss ??= previous.Cvss;
+        Epss ??= previous.Epss;
+        Exploited |= previous.Exploited;
+        ExploitPublic |= previous.ExploitPublic;
+        if (Summary.Length == 0) Summary = previous.Summary;
+        foreach (var (target, source) in new[]
+                 {
+                     (Affected, previous.Affected), (Exploitation, previous.Exploitation),
+                     (ExploitAvailability, previous.ExploitAvailability), (Actions, previous.Actions), (Fixes, previous.Fixes),
+                 })
+        {
+            foreach (var line in source) target.AddDistinct(line);
+        }
+        foreach (var link in previous.Links.Where(l => Links.All(own => own.Url != l.Url)))
+            Links.Add(link);
+        Enriched = true;
+    }
+
     /// <summary>Records which of the user's keywords appear in title, summary, affected products or CVEs.</summary>
     public void MatchKeywords(IEnumerable<string> keywords) =>
         MatchedKeywords = keywords

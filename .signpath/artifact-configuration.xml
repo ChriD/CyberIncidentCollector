@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for the release workflow (.github/workflows/release.yml).
+  This file is a reference copy: paste its content into the artifact configuration of the
+  SignPath project. The uploaded GitHub artifact is a ZIP with the two build variants.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <!-- SignPath Foundation requires product name and version to be enforced on all signed binaries -->
+    <pe-file-set product-name="CyberIncidentCollector" product-version="${version}">
+      <include path="framework-dependent/CyberIncidentCollector.exe" />
+      <include path="framework-dependent/CyberIncidentCollector.dll" />
+      <include path="framework-dependent/de/CyberIncidentCollector.resources.dll" />
+      <include path="standalone/CyberIncidentCollector.exe" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

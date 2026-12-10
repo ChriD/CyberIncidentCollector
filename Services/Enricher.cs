@@ -6,10 +6,20 @@ using CyberIncidentCollector.Sources;
 
 namespace CyberIncidentCollector.Services;
 
-/// <summary>Loads NVD details and the FIRST EPSS score on demand, when an incident is opened.</summary>
+/// <summary>
+/// Loads NVD details and the FIRST EPSS score for an incident – when it is opened, and in the background
+/// for all open incidents. NVD requests are throttled and cached per CVE (the same CVE often comes from
+/// several sources).
+/// </summary>
 public sealed class Enricher(HttpClient http)
 {
     private const int MaxCves = 3;
+
+    // NVD without API key allows 5 requests per rolling 30 seconds
+    private static readonly TimeSpan NvdInterval = TimeSpan.FromSeconds(6.5);
+    private readonly SemaphoreSlim _nvdGate = new(1, 1);
+    private readonly Dictionary<string, JsonElement?> _nvdCache = new(StringComparer.OrdinalIgnoreCase);
+    private DateTime _lastNvdRequest = DateTime.MinValue;
 
     private sealed record EpssResponse(List<EpssItem> Data);
     private sealed record EpssItem(string Cve, string Epss);
@@ -27,7 +37,7 @@ public sealed class Enricher(HttpClient http)
             {
                 try
                 {
-                    if (await NvdSource.LookupAsync(http, cve, ct) is { } record)
+                    if (await LookupNvdAsync(cve, ct) is { } record)
                         NvdSource.Apply(incident, record);
                 }
                 catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException) { ok = false; }
@@ -46,5 +56,30 @@ public sealed class Enricher(HttpClient http)
 
         incident.Enriched = ok;
         return ok;
+    }
+
+    private async Task<JsonElement?> LookupNvdAsync(string cve, CancellationToken ct)
+    {
+        if (_nvdCache.TryGetValue(cve, out var cached)) return cached;
+
+        await _nvdGate.WaitAsync(ct);
+        try
+        {
+            if (_nvdCache.TryGetValue(cve, out cached)) return cached;
+            var wait = _lastNvdRequest + NvdInterval - DateTime.UtcNow;
+            if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
+            try
+            {
+                return _nvdCache[cve] = await NvdSource.LookupAsync(http, cve, ct);
+            }
+            finally
+            {
+                _lastNvdRequest = DateTime.UtcNow;
+            }
+        }
+        finally
+        {
+            _nvdGate.Release();
+        }
     }
 }

@@ -143,7 +143,7 @@ public sealed class FeedService
         Incidents = all.OrderByDescending(i => i.Published).ToList();
     }
 
-    private async Task SaveCacheAsync()
+    public async Task SaveCacheAsync()
     {
         // Serialize on the UI thread (incidents may be enriched there), write in the background
         var cache = new CacheFile(LastUpdate, _state.ToDictionary(kv => kv.Key, kv => kv.Value.Items.ToList()));
@@ -170,6 +170,13 @@ public sealed class FeedService
         {
             // Run on the thread pool: some documents are large to parse (MSRC ~20 MB)
             var items = await Task.Run(() => source.FetchAsync(_http, ct), ct);
+            if (_state.TryGetValue(source.Id, out var previous))
+            {
+                // Keep details that were loaded for the previous copies (otherwise every refresh would lose them)
+                var enriched = previous.Items.Where(i => i.Enriched).DistinctBy(i => i.Key).ToDictionary(i => i.Key);
+                foreach (var item in items)
+                    if (enriched.TryGetValue(item.Key, out var old)) item.TakeEnrichmentFrom(old);
+            }
             _state[source.Id] = new Snapshot(items, null);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)

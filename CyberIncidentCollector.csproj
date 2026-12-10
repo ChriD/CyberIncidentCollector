@@ -11,6 +11,8 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <AssemblyTitle>Cyber Incident Collector</AssemblyTitle>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Product version must equal the release version exactly (SignPath checks it), so no '+commit' suffix -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>

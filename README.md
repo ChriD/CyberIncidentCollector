@@ -42,7 +42,9 @@ Create a standalone build:
 dotnet publish -c Release -r win-x64 --self-contained false -o publish
 ```
 
-Then start `publish\CyberIncidentCollector.exe`. Use **Mit Windows starten** in the tray menu to launch it at sign-in (starts minimized to the tray).
+Then start `publish\CyberIncidentCollector.exe`.
+
+Ready-made builds are on the [releases page](https://github.com/ChriD/CyberIncidentCollector/releases). Use **Mit Windows starten** in the tray menu to launch it at sign-in (starts minimized to the tray).
 
 ## Usage
 
@@ -93,6 +95,21 @@ UI texts live in `Resources/Strings.resx` (English, also the fallback) and `Reso
 - **X/Twitter** has no freely accessible feeds; accounts can only be added as custom feeds via an RSS bridge.
 - **NVD** allows 5 requests per 30 seconds without an API key; opening many entries in quick succession may leave some details unloaded until the next attempt.
 - Exploitation and exploit hints from news articles are detected from the text and can be imprecise – always check the linked original source.
+
+## Releasing
+
+Push a version tag; the [release workflow](.github/workflows/release.yml) builds both variants, has them signed via SignPath and publishes the GitHub release:
+
+```powershell
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+The signing setup (secret, variables, artifact configuration in [.signpath/](.signpath/artifact-configuration.xml)) is described at the top of the workflow file.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Details, team roles and privacy policy: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 ## License
 

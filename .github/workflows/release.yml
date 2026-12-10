@@ -1,0 +1,130 @@
+# Builds a release from a version tag (e.g. `git tag v1.2.3 && git push origin v1.2.3`),
+# signs it via SignPath and publishes it as a GitHub release.
+#
+# Signing needs (see CODE_SIGNING_POLICY.md):
+#   secret    SIGNPATH_API_TOKEN            API token of a SignPath user with submitter rights
+#   variables SIGNPATH_ORGANIZATION_ID      SignPath organization id
+#             SIGNPATH_PROJECT_SLUG         e.g. CyberIncidentCollector
+#             SIGNPATH_SIGNING_POLICY_SLUG  e.g. release-signing
+# Without the secret the release is published unsigned (with a warning).
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # create the GitHub release
+  actions: read     # SignPath reads the workflow run and downloads the unsigned artifact
+
+jobs:
+  release:
+    runs-on: windows-latest   # SignPath Foundation requires GitHub-hosted runners
+    env:
+      SIGNING_ENABLED: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read version from tag
+        id: version
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Tag must look like v1.2.3, got '${{ github.ref_name }}'" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $common = @('CyberIncidentCollector.csproj', '-c', 'Release', '-r', 'win-x64', "-p:Version=${{ steps.version.outputs.version }}", '-p:DebugType=none')
+          dotnet publish @common --self-contained false -o out/unsigned/framework-dependent
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet publish @common --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o out/unsigned/standalone
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Upload unsigned build
+        id: upload-unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned
+          path: out/unsigned
+
+      # Every signing request has to be approved manually in SignPath, so allow time for that
+      - name: Sign with SignPath
+        if: env.SIGNING_ENABLED == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: out/signed
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
+
+      - name: Check signatures
+        if: env.SIGNING_ENABLED == 'true'
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem out/signed -Recurse -Include *.exe, *.dll
+          $bad = $files | Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' }
+          if ($bad) { throw "Not validly signed: $($bad.FullName -join ', ')" }
+          "Signed: $($files.Count) files"
+
+      - name: Package
+        id: package
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $source = if ($env:SIGNING_ENABLED -eq 'true') { 'out/signed' } else { 'out/unsigned' }
+          if ($env:SIGNING_ENABLED -ne 'true') { Write-Output '::warning::SIGNPATH_API_TOKEN is not set – this release is NOT signed.' }
+
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $zips = @{
+            'framework-dependent' = "dist/CyberIncidentCollector-$version-win-x64.zip"
+            'standalone'          = "dist/CyberIncidentCollector-$version-win-x64-standalone.zip"
+          }
+          foreach ($variant in $zips.Keys) {
+            Copy-Item LICENSE "$source/$variant/LICENSE"
+            Compress-Archive -Path "$source/$variant/*" -DestinationPath $zips[$variant]
+          }
+
+          $signing = if ($env:SIGNING_ENABLED -eq 'true') {
+            'Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). See the [code signing policy](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING_POLICY.md).'
+          } else {
+            'This release is not code-signed, so Windows SmartScreen may show a warning on first start (*More info → Run anyway*).'
+          }
+          $hashes = Get-ChildItem dist/*.zip | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)  $($_.Name)" }
+          @"
+          ### Downloads
+          | File | Requirements |
+          |---|---|
+          | ``CyberIncidentCollector-$version-win-x64-standalone.zip`` | Windows 10/11 x64, nothing else (single exe) |
+          | ``CyberIncidentCollector-$version-win-x64.zip`` | Windows 10/11 x64 with the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) |
+
+          To update, quit the running app (tray menu → *Exit*), replace the files and start ``CyberIncidentCollector.exe`` again.
+
+          $signing
+
+          **SHA-256**
+          ``````
+          $($hashes -join "`n")
+          ``````
+          "@ | Set-Content dist/notes.md -Encoding utf8
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create '${{ github.ref_name }}' --verify-tag --title '${{ github.ref_name }}' --notes-file dist/notes.md --generate-notes (Get-ChildItem dist/*.zip).FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

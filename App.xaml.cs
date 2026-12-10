@@ -29,6 +29,8 @@ public partial class App : Application
     private SettingsWindow? _settingsWindow;
     private bool _refreshing;
     private bool _refreshAgain;
+    private Enricher _enricher = null!;
+    private bool _enriching;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -50,7 +52,8 @@ public partial class App : Application
         _alertIcon = LoadIcon("alert.ico");
 
         _feed = new FeedService(_http, _settings);
-        _window = new MainWindow(_feed, new Enricher(_http));
+        _enricher = new Enricher(_http);
+        _window = new MainWindow(_feed, _enricher);
         _window.RefreshRequested += async (_, _) => await RefreshAsync();
         _window.SettingsRequested += (_, _) => OpenSettings();
         _window.IsVisibleChanged += (_, _) =>
@@ -108,6 +111,52 @@ public partial class App : Application
         {
             _refreshing = false;
             _window.SetBusy(false);
+        }
+        _ = EnrichPendingAsync();
+    }
+
+    /// <summary>
+    /// Loads NVD/EPSS details (score, versions, fixes) for open incidents in the background – those without
+    /// a score first – so they don't have to be opened one by one. Throttled by the NVD rate limit.
+    /// </summary>
+    private async Task EnrichPendingAsync()
+    {
+        const int maxFailures = 3;
+        if (_enriching) return;
+        _enriching = true;
+        try
+        {
+            var incidents = _feed.Incidents;
+            var pending = incidents
+                .Where(i => !i.Enriched && !i.IsDone && i.Cves.Count > 0)
+                .OrderBy(i => i.Cvss is not null)
+                .ThenByDescending(i => i.Published)
+                .ToList();
+
+            var done = 0;
+            var failures = 0;
+            foreach (var incident in pending)
+            {
+                // A refresh replaced the list: stop, the next refresh starts over (finished details are carried over)
+                if (!ReferenceEquals(incidents, _feed.Incidents)) break;
+
+                if (await _enricher.EnrichAsync(incident, CancellationToken.None))
+                    incident.MatchKeywords(_feed.Keywords);
+                else if (++failures >= maxFailures)
+                    break; // NVD/EPSS unavailable or rate-limited: retry after the next refresh
+
+                if (++done % 5 == 0) _window.RefreshList();
+            }
+
+            if (done > 0)
+            {
+                _window.RefreshList();
+                await _feed.SaveCacheAsync();
+            }
+        }
+        finally
+        {
+            _enriching = false;
         }
     }
 

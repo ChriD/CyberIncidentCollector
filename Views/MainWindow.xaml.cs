@@ -80,6 +80,28 @@ public partial class MainWindow : Window
         Close();
     }
 
+    /// <summary>Re-applies filters and redraws the rows, e.g. after details were loaded in the background.</summary>
+    public void RefreshList()
+    {
+        // Don't change the result set while a bulk confirmation for it is pending
+        if (ConfirmBar.Visibility == Visibility.Visible) return;
+        KeepScrollPosition(ApplyFilter);
+    }
+
+    /// <summary>
+    /// Refreshing the view can snap a half-scrolled list to a row boundary; restoring the exact offset keeps
+    /// the rows (and their checkboxes) under the mouse, so several rows can be checked off in a row.
+    /// </summary>
+    private void KeepScrollPosition(Action change)
+    {
+        var scroll = FindChild<ScrollViewer>(IncidentList);
+        var offset = scroll?.VerticalOffset ?? 0;
+        change();
+        if (scroll is null) return;
+        IncidentList.UpdateLayout();
+        scroll.ScrollToVerticalOffset(offset);
+    }
+
     public void SetBusy(bool busy)
     {
         _busy = busy;
@@ -309,7 +331,7 @@ public partial class MainWindow : Window
     {
         _feed.SetDone([incident], done);
         incident.IsNew = false;
-        ApplyFilter();
+        KeepScrollPosition(ApplyFilter);
         UpdateStatus();
     }
 
@@ -435,7 +457,7 @@ public partial class MainWindow : Window
         _current = null;
         DetailPanel.Visibility = Visibility.Collapsed;
         ListPanel.Visibility = Visibility.Visible;
-        ApplyFilter(); // clears the "new" dot of the opened item
+        KeepScrollPosition(ApplyFilter); // clears the "new" dot of the opened item
     }
 
     private void RenderDetail(Incident i)
