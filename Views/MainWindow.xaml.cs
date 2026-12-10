@@ -34,6 +34,11 @@ public partial class MainWindow : Window
     private static readonly string AllSources = Strings.Adv_AllSources;
     private Func<Incident, bool> _advancedFilter = _ => true;
     private bool _updatingSourceFilter;
+
+    // Sort order as a snapshot (incident -> position): background updates (e.g. a score loaded from NVD)
+    // must not move rows while the user is checking them off
+    private Dictionary<Incident, int> _order = [];
+    private bool _listRefreshPending;
     private Incident? _current;
     private DateTime _hiddenAt;
     private bool _allowClose;
@@ -85,7 +90,39 @@ public partial class MainWindow : Window
     {
         // Don't change the result set while a bulk confirmation for it is pending
         if (ConfirmBar.Visibility == Visibility.Visible) return;
+
+        // Don't rearrange rows under the mouse; catch up when it leaves the list
+        if (IncidentList.IsMouseOver)
+        {
+            _listRefreshPending = true;
+            return;
+        }
+
+        _listRefreshPending = false;
+        UpdateSortOrder();
         KeepScrollPosition(ApplyFilter);
+    }
+
+    private void IncidentList_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (_listRefreshPending) RefreshList();
+    }
+
+    private void Sort_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsInitialized || IncidentList.ItemsSource is null) return;
+        UpdateSortOrder();
+        ApplyFilterAndResetConfirm();
+        FindChild<ScrollViewer>(IncidentList)?.ScrollToTop();
+    }
+
+    /// <summary>Takes a snapshot of the order: newest first, or by severity (level, CVSS) and then date.</summary>
+    private void UpdateSortOrder()
+    {
+        var sorted = SortBox.SelectedIndex == 1
+            ? _incidents.OrderByDescending(i => i.Level).ThenByDescending(i => i.Cvss ?? -1).ThenByDescending(i => i.Published)
+            : _incidents.OrderByDescending(i => i.Published);
+        _order = sorted.Select((incident, index) => (incident, index)).ToDictionary(x => x.incident, x => x.index);
     }
 
     /// <summary>
@@ -130,7 +167,11 @@ public partial class MainWindow : Window
         IncidentList.ItemsSource = incidents;
         UpdateSourceFilter();
         UpdateAdvancedFilter();
-        View()!.Filter = Matches;
+        UpdateSortOrder();
+        var view = (ListCollectionView)View()!;
+        view.CustomSort = Comparer<object>.Create((a, b) =>
+            _order.GetValueOrDefault((Incident)a, int.MaxValue).CompareTo(_order.GetValueOrDefault((Incident)b, int.MaxValue)));
+        view.Filter = Matches;
         UpdateEmptyText();
         UpdateStatus();
         scroll?.ScrollToVerticalOffset(offset);
@@ -234,6 +275,7 @@ public partial class MainWindow : Window
 
     private void ResetAdvancedFilter_Click(object sender, RoutedEventArgs e)
     {
+        SortBox.SelectedIndex = 0;
         DateFilter.SelectedIndex = 0;
         DateFrom.SelectedDate = null;
         DateTo.SelectedDate = null;

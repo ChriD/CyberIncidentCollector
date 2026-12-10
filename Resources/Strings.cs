@@ -108,6 +108,10 @@ public static class Strings
     public static string Adv_NewTip => Get();
     public static string Adv_Reset => Get();
 
+    public static string Sort_Label => Get();
+    public static string Sort_Date => Get();
+    public static string Sort_Score => Get();
+
     public static string Detail_Back => Get();
     public static string Detail_OpenSource => Get();
     public static string Detail_Copy => Get();

@@ -460,4 +460,13 @@
   <data name="Rss_PublicExploit" xml:space="preserve">
     <value>Laut {0}: Exploit-Code bzw. Proof of Concept öffentlich.</value>
   </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Sortierung</value>
+  </data>
+  <data name="Sort_Date" xml:space="preserve">
+    <value>Neueste zuerst</value>
+  </data>
+  <data name="Sort_Score" xml:space="preserve">
+    <value>Höchster Score zuerst</value>
+  </data>
 </root>
