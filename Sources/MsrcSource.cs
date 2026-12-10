@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using CyberIncidentCollector.Models;
 using CyberIncidentCollector.Services;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Sources;
 
@@ -31,9 +32,9 @@ public sealed class MsrcSource : ISource
 
     public async Task<IReadOnlyList<Incident>> FetchAsync(HttpClient http, CancellationToken ct)
     {
-        var updates = await http.GetFromJsonAsync<Updates>(UpdatesUrl, ct) ?? throw new InvalidDataException("Leere MSRC-Antwort");
+        var updates = await http.GetFromJsonAsync<Updates>(UpdatesUrl, ct) ?? throw new InvalidDataException(Strings.Format(Strings.Error_EmptyResponse, Name));
         // Old months get re-released too, so pick by initial release date
-        var latest = updates.Value.MaxBy(r => r.InitialReleaseDate) ?? throw new InvalidDataException("Kein MSRC-Release");
+        var latest = updates.Value.MaxBy(r => r.InitialReleaseDate) ?? throw new InvalidDataException(Strings.Error_NoMsrcRelease);
 
         // The document is ~20 MB: only download it again when it changed
         var version = $"{latest.ID}@{latest.CurrentReleaseDate:O}";
@@ -93,10 +94,10 @@ public sealed class MsrcSource : ISource
             Exploited = exploited,
         };
 
-        if (exploited) incident.Exploitation.Add("Laut Microsoft: Ausnutzung bereits festgestellt (Exploited: Yes).");
-        if (disclosed) incident.ExploitAvailability.Add("Laut Microsoft: Details öffentlich bekannt (Publicly Disclosed: Yes).");
+        if (exploited) incident.Exploitation.Add(Strings.Msrc_Exploited);
+        if (disclosed) incident.ExploitAvailability.Add(Strings.Msrc_Disclosed);
         if (status.GetValueOrDefault("Latest Software Release") is { } assessment)
-            incident.ExploitAvailability.Add($"Microsoft-Einschätzung: {assessment}.");
+            incident.ExploitAvailability.Add(Strings.Format(Strings.Msrc_Assessment, assessment));
 
         var affectedIds = v.Arr("ProductStatuses")
             .Where(s => s.Num("Type") == StatusKnownAffected)
@@ -113,9 +114,9 @@ public sealed class MsrcSource : ISource
         incident.Fixes.AddCapped(fixes.Select(FixText), 12);
 
         if (NoteValue(notes, NoteCustomerAction) == "No")
-            incident.Actions.Add("Keine Aktion nötig – von Microsoft serverseitig behoben.");
+            incident.Actions.Add(Strings.Msrc_NoAction);
         else if (kbs.Count > 0)
-            incident.Actions.Add("Sicherheitsupdates über Windows Update / WSUS / Intune oder den Microsoft Update Catalog verteilen.");
+            incident.Actions.Add(Strings.Msrc_DeployUpdates);
 
         incident.Links.Add(new Link("MSRC Security Update Guide", url));
         foreach (var kb in kbs.Take(5))

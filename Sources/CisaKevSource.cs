@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http.Json;
 using CyberIncidentCollector.Models;
 using CyberIncidentCollector.Services;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Sources;
 
@@ -25,7 +26,7 @@ public sealed class CisaKevSource : ISource
 
     public async Task<IReadOnlyList<Incident>> FetchAsync(HttpClient http, CancellationToken ct)
     {
-        var feed = await http.GetFromJsonAsync<Feed>(FeedUrl, ct) ?? throw new InvalidDataException("Leerer KEV-Feed");
+        var feed = await http.GetFromJsonAsync<Feed>(FeedUrl, ct) ?? throw new InvalidDataException(Strings.Format(Strings.Error_EmptyResponse, Name));
 
         var entries = feed.Vulnerabilities.Select(v => (Item: v, Entry: new KevEntry(
             v.CveID,
@@ -60,7 +61,7 @@ public sealed class CisaKevSource : ISource
         foreach (var url in v.Notes.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                      .Where(Text.IsWebUrl))
             incident.Links.Add(new Link(Text.Host(url), url));
-        incident.Links.Add(new Link("CISA KEV-Katalog", incident.Url));
+        incident.Links.Add(new Link(Strings.Kev_CatalogLink, incident.Url));
         return incident;
     }
 
@@ -68,14 +69,14 @@ public sealed class CisaKevSource : ISource
     public static void Apply(Incident incident, KevEntry entry)
     {
         incident.Exploited = true;
-        incident.Exploitation.AddDistinct($"Aktiv ausgenutzt: {entry.Cve} ist seit {entry.Added:dd.MM.yyyy} im CISA-KEV-Katalog.");
+        incident.Exploitation.AddDistinct(Strings.Format(Strings.Kev_Exploited, entry.Cve, entry.Added));
         if (entry.Ransomware)
-            incident.Exploitation.AddDistinct($"{entry.Cve} wird von Ransomware-Kampagnen genutzt.");
+            incident.Exploitation.AddDistinct(Strings.Format(Strings.Kev_Ransomware, entry.Cve));
         incident.ExploitPublic = true;
-        incident.ExploitAvailability.AddDistinct("Funktionierender Exploit existiert (In-the-wild-Ausnutzung bestätigt).");
+        incident.ExploitAvailability.AddDistinct(Strings.Kev_ExploitExists);
         if (!string.IsNullOrWhiteSpace(entry.RequiredAction))
             incident.Actions.AddDistinct(entry.Due is { } due
-                ? $"CISA: {entry.RequiredAction} (Frist für US-Behörden: {due:dd.MM.yyyy})"
+                ? Strings.Format(Strings.Kev_ActionDue, entry.RequiredAction, due)
                 : $"CISA: {entry.RequiredAction}");
     }
 }

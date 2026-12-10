@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Common_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Common_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Common_Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="Common_RefreshNow" xml:space="preserve">
+    <value>Refresh now</value>
+  </data>
+  <data name="Common_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="More_Items" xml:space="preserve">
+    <value>… and {0} more</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Tray_Autostart" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Tray_Settings" xml:space="preserve">
+    <value>Settings …</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Tray_Summary" xml:space="preserve">
+    <value>Cyber Incident Collector – {0} open, {1} exploited</value>
+  </data>
+  <data name="Notify_Many" xml:space="preserve">
+    <value>{0} new security reports</value>
+  </data>
+  <data name="Notify_ManyExploited" xml:space="preserve">
+    <value>, {0} actively exploited</value>
+  </data>
+  <data name="Notify_Keyword" xml:space="preserve">
+    <value>Keyword match: {0}</value>
+  </data>
+  <data name="Notify_Exploited" xml:space="preserve">
+    <value>Actively exploited vulnerability</value>
+  </data>
+  <data name="Notify_Critical" xml:space="preserve">
+    <value>Critical vulnerability</value>
+  </data>
+  <data name="Notify_New" xml:space="preserve">
+    <value>New security report</value>
+  </data>
+  <data name="Main_Header" xml:space="preserve">
+    <value>Security Warnings</value>
+  </data>
+  <data name="Main_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Main_NewTip" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Tag_Exploited" xml:space="preserve">
+    <value>EXPLOITED</value>
+  </data>
+  <data name="Tag_ActivelyExploited" xml:space="preserve">
+    <value>ACTIVELY EXPLOITED</value>
+  </data>
+  <data name="Action_CheckOff" xml:space="preserve">
+    <value>Check off (done)</value>
+  </data>
+  <data name="Action_Reopen" xml:space="preserve">
+    <value>Reopen</value>
+  </data>
+  <data name="Errors_Tooltip" xml:space="preserve">
+    <value>Some sources could not be loaded</value>
+  </data>
+  <data name="Errors_Title" xml:space="preserve">
+    <value>Sources with errors</value>
+  </data>
+  <data name="Errors_Hint" xml:space="preserve">
+    <value>Previously loaded reports from these sources remain visible.</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Loading sources …</value>
+  </data>
+  <data name="Status_Searching" xml:space="preserve">
+    <value>Searching for reports …</value>
+  </data>
+  <data name="Status_NoData" xml:space="preserve">
+    <value>No data yet</value>
+  </data>
+  <data name="Status_Summary" xml:space="preserve">
+    <value>As of {0}  ·  {1} open</value>
+  </data>
+  <data name="Status_SearchingNew" xml:space="preserve">
+    <value>  ·  looking for new …</value>
+  </data>
+  <data name="Filter_Relevant" xml:space="preserve">
+    <value>Relevant</value>
+  </data>
+  <data name="Filter_RelevantTip" xml:space="preserve">
+    <value>Vulnerabilities and warnings, without general news</value>
+  </data>
+  <data name="Filter_Exploited" xml:space="preserve">
+    <value>Exploited</value>
+  </data>
+  <data name="Filter_Critical" xml:space="preserve">
+    <value>Critical</value>
+  </data>
+  <data name="Filter_KeywordsTip" xml:space="preserve">
+    <value>Keyword matches</value>
+  </data>
+  <data name="Filter_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Filter_Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Filter_DoneTip" xml:space="preserve">
+    <value>Checked-off reports</value>
+  </data>
+  <data name="Filter_Advanced" xml:space="preserve">
+    <value>Advanced filter</value>
+  </data>
+  <data name="Filter_AdvancedActive" xml:space="preserve">
+    <value>Advanced filter (active)</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Search CVE, vendor or product …</value>
+  </data>
+  <data name="Bulk_CheckOff" xml:space="preserve">
+    <value>Check off all visible</value>
+  </data>
+  <data name="Bulk_Reopen" xml:space="preserve">
+    <value>Reopen all visible</value>
+  </data>
+  <data name="Confirm_CheckOff" xml:space="preserve">
+    <value>Check off {0} visible reports?</value>
+  </data>
+  <data name="Confirm_Reopen" xml:space="preserve">
+    <value>Reopen {0} visible reports?</value>
+  </data>
+  <data name="Confirm_CheckOffButton" xml:space="preserve">
+    <value>Check off</value>
+  </data>
+  <data name="Confirm_ReopenButton" xml:space="preserve">
+    <value>Reopen</value>
+  </data>
+  <data name="Undo_CheckedOff" xml:space="preserve">
+    <value>{0} reports checked off</value>
+  </data>
+  <data name="Undo_Reopened" xml:space="preserve">
+    <value>{0} reports reopened</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>No entries</value>
+  </data>
+  <data name="Adv_Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Adv_Last24h" xml:space="preserve">
+    <value>Last 24 hours</value>
+  </data>
+  <data name="Adv_Last7d" xml:space="preserve">
+    <value>Last 7 days</value>
+  </data>
+  <data name="Adv_Last30d" xml:space="preserve">
+    <value>Last 30 days</value>
+  </data>
+  <data name="Adv_Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Adv_FromTip" xml:space="preserve">
+    <value>From (inclusive)</value>
+  </data>
+  <data name="Adv_ToTip" xml:space="preserve">
+    <value>To (inclusive)</value>
+  </data>
+  <data name="Adv_Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Adv_AllSources" xml:space="preserve">
+    <value>All sources</value>
+  </data>
+  <data name="Adv_Severity" xml:space="preserve">
+    <value>Severity</value>
+  </data>
+  <data name="Adv_SeverityMedium" xml:space="preserve">
+    <value>at least medium (CVSS ≥ 4)</value>
+  </data>
+  <data name="Adv_SeverityHigh" xml:space="preserve">
+    <value>at least high (CVSS ≥ 7)</value>
+  </data>
+  <data name="Adv_SeverityCritical" xml:space="preserve">
+    <value>critical only (CVSS ≥ 9)</value>
+  </data>
+  <data name="Adv_OnlyWith" xml:space="preserve">
+    <value>Only with</value>
+  </data>
+  <data name="Adv_Fix" xml:space="preserve">
+    <value>Patch/fix</value>
+  </data>
+  <data name="Adv_FixTip" xml:space="preserve">
+    <value>Fix information available (NVD details are loaded when an entry is opened)</value>
+  </data>
+  <data name="Adv_Exploit" xml:space="preserve">
+    <value>Known exploit</value>
+  </data>
+  <data name="Adv_New" xml:space="preserve">
+    <value>new</value>
+  </data>
+  <data name="Adv_NewTip" xml:space="preserve">
+    <value>Added since the app was started</value>
+  </data>
+  <data name="Adv_Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Detail_Back" xml:space="preserve">
+    <value>Back (Esc)</value>
+  </data>
+  <data name="Detail_OpenSource" xml:space="preserve">
+    <value>Open original source</value>
+  </data>
+  <data name="Detail_Copy" xml:space="preserve">
+    <value>Copy summary</value>
+  </data>
+  <data name="Detail_Loading" xml:space="preserve">
+    <value>Loading details from NVD and EPSS …</value>
+  </data>
+  <data name="Detail_LoadFailed" xml:space="preserve">
+    <value>Some details could not be loaded (NVD rate limit?). They will be retried next time.</value>
+  </data>
+  <data name="Detail_NoCve" xml:space="preserve">
+    <value>No CVE number given</value>
+  </data>
+  <data name="Detail_CvssBase" xml:space="preserve">
+    <value>CVSS base score {0} ({1})</value>
+  </data>
+  <data name="Detail_SourceRating" xml:space="preserve">
+    <value>Rating by the source: {0}</value>
+  </data>
+  <data name="Detail_NoCvss" xml:space="preserve">
+    <value>No CVSS score given</value>
+  </data>
+  <data name="Detail_Epss" xml:space="preserve">
+    <value>EPSS {0:P1} – probability of exploitation in the next 30 days</value>
+  </data>
+  <data name="Section_Cve" xml:space="preserve">
+    <value>CVE &amp; CVSS</value>
+  </data>
+  <data name="Section_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Section_Affected" xml:space="preserve">
+    <value>Affected software &amp; versions</value>
+  </data>
+  <data name="Section_AffectedNone" xml:space="preserve">
+    <value>No structured information – see the original source.</value>
+  </data>
+  <data name="Section_Exploitation" xml:space="preserve">
+    <value>Active exploitation</value>
+  </data>
+  <data name="Section_ExploitationNone" xml:space="preserve">
+    <value>No known indication of active exploitation.</value>
+  </data>
+  <data name="Section_Exploit" xml:space="preserve">
+    <value>Exploit availability</value>
+  </data>
+  <data name="Section_ExploitNone" xml:space="preserve">
+    <value>No public exploit known.</value>
+  </data>
+  <data name="Section_Recommendation" xml:space="preserve">
+    <value>Recommended action</value>
+  </data>
+  <data name="Section_Fix" xml:space="preserve">
+    <value>Patch / KB / fixed version</value>
+  </data>
+  <data name="Section_FixNone" xml:space="preserve">
+    <value>No information – check the vendor's advisories.</value>
+  </data>
+  <data name="Level_Critical" xml:space="preserve">
+    <value>critical</value>
+  </data>
+  <data name="Level_High" xml:space="preserve">
+    <value>high</value>
+  </data>
+  <data name="Level_Medium" xml:space="preserve">
+    <value>medium</value>
+  </data>
+  <data name="Level_Low" xml:space="preserve">
+    <value>low</value>
+  </data>
+  <data name="Level_Unknown" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="Badge_Critical" xml:space="preserve">
+    <value>CRIT</value>
+  </data>
+  <data name="Badge_High" xml:space="preserve">
+    <value>HIGH</value>
+  </data>
+  <data name="Badge_Medium" xml:space="preserve">
+    <value>MED</value>
+  </data>
+  <data name="Badge_Low" xml:space="preserve">
+    <value>LOW</value>
+  </data>
+  <data name="Badge_Info" xml:space="preserve">
+    <value>INFO</value>
+  </data>
+  <data name="Age_JustNow" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="Age_Minutes" xml:space="preserve">
+    <value>{0} min ago</value>
+  </data>
+  <data name="Age_Hours" xml:space="preserve">
+    <value>{0} h ago</value>
+  </data>
+  <data name="Age_Days" xml:space="preserve">
+    <value>{0} d ago</value>
+  </data>
+  <data name="Rec_Exploited" xml:space="preserve">
+    <value>Highest priority: patch immediately and check affected systems for compromise (IoCs, unusual logins, new accounts).</value>
+  </data>
+  <data name="Rec_Critical" xml:space="preserve">
+    <value>Critical vulnerability: plan the patch within 24–72 hours.</value>
+  </data>
+  <data name="Rec_Patch" xml:space="preserve">
+    <value>Install the available updates/patches (see Patch / fix).</value>
+  </data>
+  <data name="Rec_Workaround" xml:space="preserve">
+    <value>Check the vendor's advisories and apply workarounds or mitigations until a patch is available (e.g. do not expose the service to the internet).</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Cyber Incident Collector – Settings</value>
+  </data>
+  <data name="Settings_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Settings_Every" xml:space="preserve">
+    <value>Every</value>
+  </data>
+  <data name="Settings_Minutes" xml:space="preserve">
+    <value>minutes, look for new reports</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_LanguageAuto" xml:space="preserve">
+    <value>Automatic (system language)</value>
+  </data>
+  <data name="Settings_LanguageHint" xml:space="preserve">
+    <value>Changing the language restarts the app.</value>
+  </data>
+  <data name="Settings_Keywords" xml:space="preserve">
+    <value>Keywords</value>
+  </data>
+  <data name="Settings_KeywordsHint" xml:space="preserve">
+    <value>Reports containing one of these words in title, description, affected products or CVE are highlighted (e.g. vendors or products you use).</value>
+  </data>
+  <data name="Settings_PluginHint" xml:space="preserve">
+    <value>More sources as plugins: copy a DLL with an ISource implementation to {0}.</value>
+  </data>
+  <data name="Settings_KindCustom" xml:space="preserve">
+    <value>Custom feed</value>
+  </data>
+  <data name="Settings_RemoveFeed" xml:space="preserve">
+    <value>Remove custom feed</value>
+  </data>
+  <data name="Settings_AddFeed" xml:space="preserve">
+    <value>Add a custom RSS/Atom feed</value>
+  </data>
+  <data name="Settings_FeedNameTip" xml:space="preserve">
+    <value>Name, e.g. MikroTik</value>
+  </data>
+  <data name="Settings_FeedHint" xml:space="preserve">
+    <value>Left: name · right: feed URL. X accounts can be added via an RSS bridge.</value>
+  </data>
+  <data name="Settings_ErrorFeed" xml:space="preserve">
+    <value>Please enter a name and a valid http(s) URL.</value>
+  </data>
+  <data name="Settings_ErrorFeedExists" xml:space="preserve">
+    <value>This feed already exists.</value>
+  </data>
+  <data name="Settings_ErrorInterval" xml:space="preserve">
+    <value>Interval: whole number between 1 and 1440 minutes.</value>
+  </data>
+  <data name="Error_Timeout" xml:space="preserve">
+    <value>Timeout</value>
+  </data>
+  <data name="Error_EmptyResponse" xml:space="preserve">
+    <value>Empty response from {0}</value>
+  </data>
+  <data name="Error_NoMsrcRelease" xml:space="preserve">
+    <value>No MSRC release found</value>
+  </data>
+  <data name="Kev_Exploited" xml:space="preserve">
+    <value>Actively exploited: {0} has been in the CISA KEV catalog since {1:d}.</value>
+  </data>
+  <data name="Kev_Ransomware" xml:space="preserve">
+    <value>{0} is used in ransomware campaigns.</value>
+  </data>
+  <data name="Kev_ExploitExists" xml:space="preserve">
+    <value>A working exploit exists (in-the-wild exploitation confirmed).</value>
+  </data>
+  <data name="Kev_ActionDue" xml:space="preserve">
+    <value>CISA: {0} (deadline for US agencies: {1:d})</value>
+  </data>
+  <data name="Kev_CatalogLink" xml:space="preserve">
+    <value>CISA KEV catalog</value>
+  </data>
+  <data name="Gh_UpdateDependencies" xml:space="preserve">
+    <value>Update the dependencies to the patched version and rebuild/redeploy.</value>
+  </data>
+  <data name="Gh_NoPatch" xml:space="preserve">
+    <value>No patched version yet – check workarounds in the advisory, replace the package if necessary.</value>
+  </data>
+  <data name="Msrc_Exploited" xml:space="preserve">
+    <value>According to Microsoft: exploitation detected (Exploited: Yes).</value>
+  </data>
+  <data name="Msrc_Disclosed" xml:space="preserve">
+    <value>According to Microsoft: details are publicly known (Publicly Disclosed: Yes).</value>
+  </data>
+  <data name="Msrc_Assessment" xml:space="preserve">
+    <value>Microsoft assessment: {0}.</value>
+  </data>
+  <data name="Msrc_NoAction" xml:space="preserve">
+    <value>No action required – fixed by Microsoft on the service side.</value>
+  </data>
+  <data name="Msrc_DeployUpdates" xml:space="preserve">
+    <value>Deploy the security updates via Windows Update / WSUS / Intune or the Microsoft Update Catalog.</value>
+  </data>
+  <data name="Nvd_VendorAdvisory" xml:space="preserve">
+    <value>Vendor advisory</value>
+  </data>
+  <data name="Nvd_ExploitReference" xml:space="preserve">
+    <value>Public exploit/PoC referenced ({0}).</value>
+  </data>
+  <data name="Nvd_RangeFrom" xml:space="preserve">
+    <value>{0} to </value>
+  </data>
+  <data name="Rss_Exploited" xml:space="preserve">
+    <value>According to {0}: indications of active exploitation or a zero-day.</value>
+  </data>
+  <data name="Rss_PublicExploit" xml:space="preserve">
+    <value>According to {0}: exploit code or proof of concept is public.</value>
+  </data>
+</root>

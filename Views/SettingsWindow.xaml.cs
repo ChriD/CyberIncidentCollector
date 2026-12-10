@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using CyberIncidentCollector.Services;
 using CyberIncidentCollector.Sources;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Views;
 
@@ -31,6 +32,8 @@ public partial class SettingsWindow : Window
         InitializeComponent();
 
         IntervalBox.Text = settings.RefreshMinutes.ToString(CultureInfo.InvariantCulture);
+        LanguageBox.SelectedItem = LanguageBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == settings.Language)
+            ?? LanguageBox.Items[0];
         _keywords = new(settings.Keywords);
         KeywordList.ItemsSource = _keywords;
 
@@ -40,7 +43,7 @@ public partial class SettingsWindow : Window
             Name = s.Name,
             Kind = s switch
             {
-                RssSource { IsCustom: true } => "Eigener Feed",
+                RssSource { IsCustom: true } => Strings.Settings_KindCustom,
                 RssSource => "RSS",
                 _ when SourceCatalog.IsPlugin(s) => "Plugin",
                 _ => "API",
@@ -52,7 +55,7 @@ public partial class SettingsWindow : Window
         SourceList.ItemsSource = _sources;
 
         var errors = SourceCatalog.Errors;
-        SourcesHint.Text = $"Weitere Quellen als Plugin: DLL mit einer ISource-Implementierung nach {SourceCatalog.PluginDir} kopieren." +
+        SourcesHint.Text = Strings.Format(Strings.Settings_PluginHint, SourceCatalog.PluginDir) +
             (errors.Count > 0 ? $"\n⚠ {string.Join("\n⚠ ", errors)}" : "");
     }
 
@@ -86,17 +89,17 @@ public partial class SettingsWindow : Window
         var url = FeedUrlBox.Text.Trim();
         if (name.Length == 0 || !Text.IsWebUrl(url))
         {
-            ErrorText.Text = "Bitte Namen und eine gültige http(s)-URL angeben.";
+            ErrorText.Text = Strings.Settings_ErrorFeed;
             return;
         }
         var id = new RssSource(name, url).Id;
         if (_sources.Any(s => s.Id == id))
         {
-            ErrorText.Text = "Dieser Feed ist bereits vorhanden.";
+            ErrorText.Text = Strings.Settings_ErrorFeedExists;
             return;
         }
 
-        _sources.Add(new SourceItem { Id = id, Name = name, Kind = "Eigener Feed", Url = url, IsCustom = true, Enabled = true });
+        _sources.Add(new SourceItem { Id = id, Name = name, Kind = Strings.Settings_KindCustom, Url = url, IsCustom = true, Enabled = true });
         FeedNameBox.Clear();
         FeedUrlBox.Clear();
         ErrorText.Text = "";
@@ -109,13 +112,14 @@ public partial class SettingsWindow : Window
     {
         if (!int.TryParse(IntervalBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes) || minutes is < 1 or > 1440)
         {
-            ErrorText.Text = "Intervall: ganze Zahl zwischen 1 und 1440 Minuten.";
+            ErrorText.Text = Strings.Settings_ErrorInterval;
             IntervalBox.Focus();
             return;
         }
 
         Result = new AppSettings
         {
+            Language = (string)((ComboBoxItem)LanguageBox.SelectedItem).Tag,
             RefreshMinutes = minutes,
             Keywords = [.. _keywords],
             Feeds = [.. _sources.Where(s => s.IsCustom).Select(s => new AppSettings.Feed(s.Name, s.Url!))],

@@ -12,6 +12,7 @@ using System.Windows.Navigation;
 using System.Windows.Threading;
 using CyberIncidentCollector.Models;
 using CyberIncidentCollector.Services;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Views;
 
@@ -30,7 +31,7 @@ public partial class MainWindow : Window
     private IReadOnlyList<string> _lastBulkKeys = [];
     private bool _lastBulkDone;
 
-    private const string AllSources = "Alle Quellen";
+    private static readonly string AllSources = Strings.Adv_AllSources;
     private Func<Incident, bool> _advancedFilter = _ => true;
     private bool _updatingSourceFilter;
     private Incident? _current;
@@ -117,14 +118,14 @@ public partial class MainWindow : Window
     {
         if (_lastUpdate is not { } at)
         {
-            StatusText.Text = _busy ? "Suche nach Meldungen …" : "Noch keine Daten";
+            StatusText.Text = _busy ? Strings.Status_Searching : Strings.Status_NoData;
             return;
         }
 
         var local = at.ToLocalTime();
         var open = _incidents.Count(i => !i.IsDone && i.IsVulnerability);
-        StatusText.Text = $"Stand {(local.Date == DateTime.Today ? local.ToString("HH:mm") : local.ToString("dd.MM. HH:mm"))}  ·  {open} offen" +
-            (_busy ? "  ·  suche nach neuen …" : "");
+        var stand = local.Date == DateTime.Today ? local.ToString("t") : local.ToString("g");
+        StatusText.Text = Strings.Format(Strings.Status_Summary, stand, open) + (_busy ? Strings.Status_SearchingNew : "");
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -192,7 +193,7 @@ public partial class MainWindow : Window
         UpdateEmptyText();
 
         var reopen = FilterDone.IsChecked == true;
-        BulkDoneButton.ToolTip = reopen ? "Alle sichtbaren wieder öffnen" : "Alle sichtbaren abhaken";
+        BulkDoneButton.ToolTip = reopen ? Strings.Bulk_Reopen : Strings.Bulk_CheckOff;
         BulkDoneButton.IsEnabled = IncidentList.Items.Count > 0;
     }
 
@@ -255,7 +256,7 @@ public partial class MainWindow : Window
         var active = from is not null || to is not null || source is not null || minLevel != Level.None || cve || fix || exploit || isNew;
         AdvancedFilterButton.SetResourceReference(ForegroundProperty,
             active ? "AccentTextFillColorPrimaryBrush" : "TextFillColorPrimaryBrush");
-        AdvancedFilterButton.ToolTip = active ? "Erweiterter Filter (aktiv)" : "Erweiterter Filter";
+        AdvancedFilterButton.ToolTip = active ? Strings.Filter_AdvancedActive : Strings.Filter_Advanced;
     }
 
     /// <summary>Lists the sources present in the data; keeps the current choice if it still exists.</summary>
@@ -319,8 +320,8 @@ public partial class MainWindow : Window
         if (count == 0) return;
 
         var done = FilterDone.IsChecked != true;
-        ConfirmText.Text = done ? $"{count} sichtbare Meldungen abhaken?" : $"{count} sichtbare Meldungen wieder öffnen?";
-        ConfirmBulkButton.Content = done ? "Abhaken" : "Öffnen";
+        ConfirmText.Text = Strings.Format(done ? Strings.Confirm_CheckOff : Strings.Confirm_Reopen, count);
+        ConfirmBulkButton.Content = done ? Strings.Confirm_CheckOffButton : Strings.Confirm_ReopenButton;
         HideUndo();
         ConfirmBar.Visibility = Visibility.Visible;
     }
@@ -339,7 +340,7 @@ public partial class MainWindow : Window
         UpdateStatus();
 
         _lastBulkDone = done;
-        UndoText.Text = done ? $"{visible.Count} Meldungen abgehakt" : $"{visible.Count} Meldungen wieder geöffnet";
+        UndoText.Text = Strings.Format(done ? Strings.Undo_CheckedOff : Strings.Undo_Reopened, visible.Count);
         UndoBar.Visibility = Visibility.Visible;
         _undoTimer.Stop();
         _undoTimer.Start();
@@ -365,7 +366,7 @@ public partial class MainWindow : Window
     {
         var done = _current?.IsDone == true;
         DoneButton.Content = done ? "\uE7A7" : "\uE73E"; // Undo : CheckMark
-        DoneButton.ToolTip = done ? "Wieder öffnen" : "Abhaken (erledigt)";
+        DoneButton.ToolTip = done ? Strings.Action_Reopen : Strings.Action_CheckOff;
     }
 
     private void List_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -386,13 +387,13 @@ public partial class MainWindow : Window
         if (_current is null) return;
         var text = new StringBuilder()
             .AppendLine(_current.Title)
-            .AppendLine($"{_current.Source} · {_current.Published.ToLocalTime():dd.MM.yyyy HH:mm}");
+            .AppendLine($"{_current.Source} · {_current.Published.ToLocalTime():g}");
         foreach (var section in BuildSections(_current))
         {
             text.AppendLine().AppendLine(section.Title);
             foreach (var line in section.Lines) text.AppendLine($"- {line}");
         }
-        text.AppendLine().AppendLine("Quellen");
+        text.AppendLine().AppendLine(Strings.Common_Sources);
         foreach (var link in _current.Links) text.AppendLine($"- {link.Title}: {link.Url}");
         try
         {
@@ -420,13 +421,13 @@ public partial class MainWindow : Window
             return;
         }
 
-        DetailStatus.Text = "Lade Details aus NVD und EPSS …";
+        DetailStatus.Text = Strings.Detail_Loading;
         var complete = await _enricher.EnrichAsync(incident, CancellationToken.None);
         incident.MatchKeywords(_feed.Keywords); // enrichment may add affected products
         if (_current != incident) return;
 
         RenderDetail(incident);
-        DetailStatus.Text = complete ? "" : "Einige Details konnten nicht geladen werden (NVD-Rate-Limit?). Beim nächsten Öffnen erneuter Versuch.";
+        DetailStatus.Text = complete ? "" : Strings.Detail_LoadFailed;
     }
 
     private void CloseDetail()
@@ -439,12 +440,12 @@ public partial class MainWindow : Window
 
     private void RenderDetail(Incident i)
     {
-        DetailMeta.Text = $"{i.Source}  ·  {i.Published.ToLocalTime():dd.MM.yyyy HH:mm}";
+        DetailMeta.Text = $"{i.Source}  ·  {i.Published.ToLocalTime():g}";
         DetailTitle.Text = i.Title;
 
         DetailTags.Children.Clear();
         AddTag(i.Cvss is null ? i.Badge : $"CVSS {i.Badge}", LevelBrushConverter.For(i.Level));
-        if (i.Exploited) AddTag("AKTIV AUSGENUTZT", LevelBrushConverter.For(Level.Critical));
+        if (i.Exploited) AddTag(Strings.Tag_ActivelyExploited, LevelBrushConverter.For(Level.Critical));
         foreach (var keyword in i.MatchedKeywords) AddTag($"★ {keyword}", KeywordBrush, Brushes.Black);
         if (i.Epss is { } epss) AddTag($"EPSS {epss:P1}", LevelBrushConverter.For(epss >= 0.1 ? Level.High : Level.Low));
 
@@ -466,22 +467,22 @@ public partial class MainWindow : Window
     {
         var scores = new List<string>
         {
-            i.Cves.Count > 0 ? string.Join(", ", i.Cves) : "Keine CVE-Nummer angegeben",
-            i.Cvss is not null ? $"CVSS-Basiswert {i.Badge} ({LevelName(i.Level)})"
-                : i.Severity is not null ? $"Einstufung der Quelle: {i.Severity}"
-                : "Kein CVSS-Wert angegeben",
+            i.Cves.Count > 0 ? string.Join(", ", i.Cves) : Strings.Detail_NoCve,
+            i.Cvss is not null ? Strings.Format(Strings.Detail_CvssBase, i.Badge, LevelName(i.Level))
+                : i.Severity is not null ? Strings.Format(Strings.Detail_SourceRating, i.Severity)
+                : Strings.Detail_NoCvss,
         };
         if (i.Epss is { } epss)
-            scores.Add($"EPSS {epss:P1} – Wahrscheinlichkeit einer Ausnutzung in den nächsten 30 Tagen");
+            scores.Add(Strings.Format(Strings.Detail_Epss, epss));
 
-        var sections = new List<Section> { new("CVE & CVSS", scores) };
+        var sections = new List<Section> { new(Strings.Section_Cve, scores) };
         if (i.Summary.Length > 0)
-            sections.Add(new("Beschreibung", [i.Summary]));
-        sections.Add(new("Betroffene Software & Versionen", OrDefault(i.Affected, "Keine strukturierten Angaben – siehe Originalquelle.")));
-        sections.Add(new("Aktive Ausnutzung", OrDefault(i.Exploitation, "Keine Hinweise auf aktive Ausnutzung bekannt.")));
-        sections.Add(new("Exploit-Verfügbarkeit", OrDefault(i.ExploitAvailability, "Kein öffentlicher Exploit bekannt.")));
-        sections.Add(new("Handlungsempfehlung", i.Recommendations().ToList()));
-        sections.Add(new("Patch / KB / korrigierte Version", OrDefault(i.Fixes, "Keine Angaben – Herstellerhinweise prüfen.")));
+            sections.Add(new(Strings.Section_Description, [i.Summary]));
+        sections.Add(new(Strings.Section_Affected, OrDefault(i.Affected, Strings.Section_AffectedNone)));
+        sections.Add(new(Strings.Section_Exploitation, OrDefault(i.Exploitation, Strings.Section_ExploitationNone)));
+        sections.Add(new(Strings.Section_Exploit, OrDefault(i.ExploitAvailability, Strings.Section_ExploitNone)));
+        sections.Add(new(Strings.Section_Recommendation, i.Recommendations().ToList()));
+        sections.Add(new(Strings.Section_Fix, OrDefault(i.Fixes, Strings.Section_FixNone)));
         return sections;
     }
 
@@ -489,11 +490,11 @@ public partial class MainWindow : Window
 
     private static string LevelName(Level level) => level switch
     {
-        Level.Critical => "kritisch",
-        Level.High => "hoch",
-        Level.Medium => "mittel",
-        Level.Low => "niedrig",
-        _ => "unbekannt",
+        Level.Critical => Strings.Level_Critical,
+        Level.High => Strings.Level_High,
+        Level.Medium => Strings.Level_Medium,
+        Level.Low => Strings.Level_Low,
+        _ => Strings.Level_Unknown,
     };
 
     private static void OpenUrl(string? url)

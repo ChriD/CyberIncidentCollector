@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Xml.Linq;
 using CyberIncidentCollector.Models;
 using CyberIncidentCollector.Services;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Sources;
 
@@ -71,12 +72,12 @@ public sealed class RssSource(string name, string url, bool isCustom = false, in
         if (Text.MentionsExploitation(all))
         {
             incident.Exploited = true;
-            incident.Exploitation.Add($"Laut {name}: Hinweise auf aktive Ausnutzung bzw. Zero-Day.");
+            incident.Exploitation.Add(Strings.Format(Strings.Rss_Exploited, name));
         }
         if (Text.MentionsPublicExploit(all))
         {
             incident.ExploitPublic = true;
-            incident.ExploitAvailability.Add($"Laut {name}: Exploit-Code bzw. Proof of Concept öffentlich.");
+            incident.ExploitAvailability.Add(Strings.Format(Strings.Rss_PublicExploit, name));
         }
 
         incident.Links.Add(new Link(name, link!));

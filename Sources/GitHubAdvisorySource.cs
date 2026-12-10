@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using CyberIncidentCollector.Models;
 using CyberIncidentCollector.Services;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Sources;
 
@@ -62,8 +63,8 @@ public sealed class GitHubAdvisorySource : ISource
             .ToList();
         incident.Fixes.AddCapped(patched.Select(p => $"{p.Name} ≥ {p.Version}"), 8);
         incident.Actions.Add(patched.Count > 0
-            ? "Abhängigkeiten auf die gepatchte Version aktualisieren und neu bauen/deployen."
-            : "Noch keine gepatchte Version – Workarounds im Advisory prüfen, Paket ggf. ersetzen.");
+            ? Strings.Gh_UpdateDependencies
+            : Strings.Gh_NoPatch);
 
         incident.Links.Add(new Link("GitHub Advisory", a.HtmlUrl));
         foreach (var url in (a.References ?? []).Where(r => Text.IsWebUrl(r) && r != a.HtmlUrl).Take(6))

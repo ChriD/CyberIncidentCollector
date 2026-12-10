@@ -6,6 +6,7 @@ using CyberIncidentCollector.Services;
 using CyberIncidentCollector.Views;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector;
 
@@ -42,11 +43,12 @@ public partial class App : Application
 
         AppPaths.MigrateLegacyData();
         MigrateAutostart();
+        _settings = AppSettings.Load();
+        UiLanguage.Apply(_settings.Language);
 
         _icon = LoadIcon("app.ico");
         _alertIcon = LoadIcon("alert.ico");
 
-        _settings = AppSettings.Load();
         _feed = new FeedService(_http, _settings);
         _window = new MainWindow(_feed, new Enricher(_http));
         _window.RefreshRequested += async (_, _) => await RefreshAsync();
@@ -113,7 +115,7 @@ public partial class App : Application
     {
         _window.SetIncidents(_feed.Incidents, _feed.LastUpdate, _feed.Errors.ToList());
         var open = _feed.Incidents.Where(i => !i.IsDone && i.IsVulnerability).ToList();
-        _tray.Text = Text.Truncate($"Cyber Incident Collector – {open.Count} offen, {open.Count(i => i.Exploited)} ausgenutzt", 127);
+        _tray.Text = Text.Truncate(Strings.Format(Strings.Tray_Summary, open.Count, open.Count(i => i.Exploited)), 127);
     }
 
     /// <summary>Windows notification (toast) for new vulnerability reports; the most severe one is shown.</summary>
@@ -132,11 +134,11 @@ public partial class App : Application
         _notified = reports.Count == 1 ? top : null;
 
         var title = reports.Count > 1
-                ? $"{reports.Count} neue Sicherheitsmeldungen" + (exploited > 0 ? $", {exploited} aktiv ausgenutzt" : "")
-            : top.HasKeyword ? $"Schlagwort-Treffer: {top.KeywordText}"
-            : top.Exploited ? "Aktiv ausgenutzte Schwachstelle"
-            : top.Level == Level.Critical ? "Kritische Schwachstelle"
-            : "Neue Sicherheitsmeldung";
+                ? Strings.Format(Strings.Notify_Many, reports.Count) + (exploited > 0 ? Strings.Format(Strings.Notify_ManyExploited, exploited) : "")
+            : top.HasKeyword ? Strings.Format(Strings.Notify_Keyword, top.KeywordText)
+            : top.Exploited ? Strings.Notify_Exploited
+            : top.Level == Level.Critical ? Strings.Notify_Critical
+            : Strings.Notify_New;
         var detail = string.Join(" · ", new[] { top.Source, top.CveText, top.Cvss is null ? "" : $"CVSS {top.Badge}" }.Where(s => s.Length > 0));
         var urgent = top.Exploited || top.Level == Level.Critical || top.HasKeyword;
 
@@ -147,17 +149,17 @@ public partial class App : Application
 
     private Forms.NotifyIcon CreateTray()
     {
-        var autostart = new Forms.ToolStripMenuItem("Mit Windows starten") { Checked = IsAutostartEnabled(), CheckOnClick = true };
+        var autostart = new Forms.ToolStripMenuItem(Strings.Tray_Autostart) { Checked = IsAutostartEnabled(), CheckOnClick = true };
         autostart.CheckedChanged += (_, _) => SetAutostart(autostart.Checked);
 
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Öffnen", null, (_, _) => _window.ShowNearTray());
-        menu.Items.Add("Jetzt aktualisieren", null, async (_, _) => await RefreshAsync());
+        menu.Items.Add(Strings.Tray_Open, null, (_, _) => _window.ShowNearTray());
+        menu.Items.Add(Strings.Common_RefreshNow, null, async (_, _) => await RefreshAsync());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(autostart);
-        menu.Items.Add("Einstellungen …", null, (_, _) => OpenSettings());
+        menu.Items.Add(Strings.Tray_Settings, null, (_, _) => OpenSettings());
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Beenden", null, (_, _) => Quit());
+        menu.Items.Add(Strings.Tray_Exit, null, (_, _) => Quit());
 
         var tray = new Forms.NotifyIcon
         {
@@ -185,6 +187,16 @@ public partial class App : Application
         return new System.Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
     }
 
+    private void Restart()
+    {
+        // Let the new instance pass the single-instance check
+        _singleInstance?.ReleaseMutex();
+        _singleInstance?.Dispose();
+        _singleInstance = null;
+        System.Diagnostics.Process.Start(Environment.ProcessPath!);
+        Quit();
+    }
+
     private void Quit()
     {
         _timer.Stop();
@@ -206,9 +218,16 @@ public partial class App : Application
         _settingsWindow = null;
         if (saved is null) return;
 
-        // Apply immediately: show cached items of enabled sources, then fetch
+        var languageChanged = saved.Language != _settings.Language;
         _settings = saved;
         _settings.Save();
+        if (languageChanged)
+        {
+            Restart(); // texts are applied when windows are created
+            return;
+        }
+
+        // Apply immediately: show cached items of enabled sources, then fetch
         _timer.Interval = _settings.RefreshInterval;
         _feed.Configure(_settings);
         ShowIncidents();

@@ -4,7 +4,7 @@ A small Windows tray app that collects security warnings and vulnerability repor
 
 The focus is on the facts you need to act: CVE and CVSS, affected versions, active exploitation, exploit availability, recommended actions, patches/KB numbers/fixed versions and direct links to the original sources.
 
-> The user interface is currently in German.
+> Available in English and German.
 
 <p>
   <img src="docs/screenshot-list.png" alt="List view" width="380">
@@ -22,6 +22,7 @@ The focus is on the facts you need to act: CVE and CVSS, affected versions, acti
 - **Check off** – mark reports as done (per CVE, across all sources), in bulk with confirmation and undo.
 - **Filters** – quick filters (relevant, exploited, critical, keywords, all, done), search, and an advanced filter for date range, source, minimum severity, CVE / fix / known exploit / new.
 - **Fast start** – the last state is shown instantly from a local cache; new reports are fetched in the background.
+- **English and German** – follows the Windows language or can be set in the settings.
 - **Extensible** – new sources are discovered automatically, including plugin DLLs (see below).
 
 ## Requirements
@@ -46,7 +47,7 @@ Then start `publish\CyberIncidentCollector.exe`. Use **Mit Windows starten** in 
 ## Usage
 
 - **Left click** on the tray icon opens/closes the window; **right click** opens the menu (refresh, autostart, settings, exit).
-- **Settings** (gear icon or tray menu): refresh interval, keywords, enable/disable every source, add your own feeds. Changes apply immediately.
+- **Settings** (gear icon or tray menu): language, refresh interval, keywords, enable/disable every source, add your own feeds. Changes apply immediately (a language change restarts the app).
 - A **⚠** icon in the header appears when a source could not be loaded; click it for details.
 
 ## Data
@@ -55,7 +56,7 @@ Everything is stored locally in `%LOCALAPPDATA%\CyberIncidentCollector\`:
 
 | File | Content |
 |---|---|
-| `settings.json` | Interval, keywords, custom feeds, disabled sources |
+| `settings.json` | Language, interval, keywords, custom feeds, disabled sources |
 | `cache.json` | Last fetched reports, shown immediately on start |
 | `done.json` | Checked-off CVEs / reports |
 | `seen.json` | Reports already notified about |
@@ -82,6 +83,10 @@ public sealed class MyVendorSource : ISource
 ```
 
 Plugins run with the same permissions as the app – only use DLLs you trust.
+
+## Translations
+
+UI texts live in `Resources/Strings.resx` (English, also the fallback) and `Resources/Strings.de.resx` (German). To add a text, add the key to both files and a one-line property to `Resources/Strings.cs`. To add a language, copy `Strings.resx` to `Strings.<language>.resx` (e.g. `Strings.fr.resx`), translate the values and add the language to the settings window.
 
 ## Notes
 

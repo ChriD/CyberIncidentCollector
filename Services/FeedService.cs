@@ -1,6 +1,7 @@
 using System.Text.Json;
 using CyberIncidentCollector.Models;
 using CyberIncidentCollector.Sources;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Services;
 
@@ -175,7 +176,7 @@ public sealed class FeedService
         {
             // A broken feed must not take the app down; keep its last good items
             var previous = _state.TryGetValue(source.Id, out var st) ? st.Items : [];
-            _state[source.Id] = new Snapshot(previous, ex is TaskCanceledException ? "Zeitüberschreitung" : ex.Message);
+            _state[source.Id] = new Snapshot(previous, ex is TaskCanceledException ? Strings.Error_Timeout : ex.Message);
         }
     }
 }

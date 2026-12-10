@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using CyberIncidentCollector.Models;
 using CyberIncidentCollector.Services;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Sources;
 
@@ -84,14 +85,14 @@ public sealed class NvdSource : ISource
             var label = tags.Contains("Exploit") ? "Exploit"
                 : tags.Contains("Patch") ? "Patch"
                 : tags.Contains("Mitigation") ? "Mitigation"
-                : tags.Contains("Vendor Advisory") ? "Hersteller-Advisory"
+                : tags.Contains("Vendor Advisory") ? Strings.Nvd_VendorAdvisory
                 : null;
             if (label is null) continue;
 
             if (label == "Exploit")
             {
                 incident.ExploitPublic = true;
-                incident.ExploitAvailability.AddDistinct($"Öffentlicher Exploit/PoC referenziert ({Text.Host(url!)}).");
+                incident.ExploitAvailability.AddDistinct(Strings.Format(Strings.Nvd_ExploitReference, Text.Host(url!)));
             }
             if (links++ < 10)
                 incident.Links.Add(new Link($"{label}: {Text.Host(url!)}", url!));
@@ -135,7 +136,7 @@ public sealed class NvdSource : ISource
 
                 var ranges = versions.Select(v =>
                 {
-                    var from = v.Str("version") is { } f and not ("0" or "*" or "") ? $"{f} bis " : "";
+                    var from = v.Str("version") is { } f and not ("0" or "*" or "") ? Strings.Format(Strings.Nvd_RangeFrom, f) : "";
                     return v.Str("lessThan") is { } lt ? $"{from}< {lt}"
                         : v.Str("lessThanOrEqual") is { } le ? $"{from}≤ {le}"
                         : v.Str("version") ?? "";

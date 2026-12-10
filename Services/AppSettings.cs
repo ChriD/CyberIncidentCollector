@@ -44,6 +44,9 @@ public sealed record AppSettings
         WriteIndented = true,
     };
 
+    /// <summary>UI language: "auto" (Windows language), "de" or "en".</summary>
+    public string Language { get; init; } = UiLanguage.Auto;
+
     /// <summary>How often (in minutes) all sources are checked for new incidents.</summary>
     public int RefreshMinutes { get; init; } = 15;
 

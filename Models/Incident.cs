@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Models;
 
@@ -71,11 +72,11 @@ public sealed class Incident
         ? score.ToString("0.0", CultureInfo.InvariantCulture)
         : Level switch
         {
-            Level.Critical => "KRIT",
-            Level.High => "HOCH",
-            Level.Medium => "MITTEL",
-            Level.Low => "NIEDRIG",
-            _ => IsVulnerability ? "–" : "INFO",
+            Level.Critical => Strings.Badge_Critical,
+            Level.High => Strings.Badge_High,
+            Level.Medium => Strings.Badge_Medium,
+            Level.Low => Strings.Badge_Low,
+            _ => IsVulnerability ? "–" : Strings.Badge_Info,
         };
 
     [JsonIgnore]
@@ -93,13 +94,13 @@ public sealed class Incident
             yield return action;
 
         if (Exploited)
-            yield return "Höchste Priorität: sofort patchen und betroffene Systeme auf Kompromittierung (IoCs, ungewöhnliche Logins, neue Konten) prüfen.";
+            yield return Strings.Rec_Exploited;
         else if (Level == Level.Critical)
-            yield return "Kritische Schwachstelle: Patch innerhalb von 24–72 Stunden einplanen.";
+            yield return Strings.Rec_Critical;
 
         yield return Fixes.Count > 0
-            ? "Verfügbare Updates/Patches einspielen (siehe Patch / Fix)."
-            : "Herstellerhinweise prüfen und bis zum Patch Workarounds bzw. Mitigations umsetzen (z. B. Dienst nicht aus dem Internet erreichbar machen).";
+            ? Strings.Rec_Patch
+            : Strings.Rec_Workaround;
     }
 
     public static Level ParseSeverity(string? severity) => severity?.Trim().ToLowerInvariant() switch
@@ -126,6 +127,6 @@ public static class ListExtensions
         var distinct = items.Where(i => !string.IsNullOrWhiteSpace(i)).Distinct().ToList();
         list.AddRange(distinct.Take(max));
         if (distinct.Count > max)
-            list.Add($"… und {distinct.Count - max} weitere");
+            list.Add(Strings.Format(Strings.More_Items, distinct.Count - max));
     }
 }

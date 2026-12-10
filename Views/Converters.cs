@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Media;
 using CyberIncidentCollector.Models;
+using CyberIncidentCollector.Resources;
 
 namespace CyberIncidentCollector.Views;
 
@@ -47,10 +48,10 @@ public sealed class MetaConverter : IValueConverter
     public static string Age(DateTimeOffset published)
     {
         var age = DateTimeOffset.Now - published;
-        return age.TotalMinutes < 1 ? "gerade eben"
-            : age.TotalHours < 1 ? $"vor {(int)age.TotalMinutes} Min."
-            : age.TotalDays < 1 ? $"vor {(int)age.TotalHours} Std."
-            : age.TotalDays < 7 ? $"vor {(int)age.TotalDays} T."
-            : published.ToLocalTime().ToString("dd.MM.yyyy", CultureInfo.CurrentCulture);
+        return age.TotalMinutes < 1 ? Strings.Age_JustNow
+            : age.TotalHours < 1 ? Strings.Format(Strings.Age_Minutes, (int)age.TotalMinutes)
+            : age.TotalDays < 1 ? Strings.Format(Strings.Age_Hours, (int)age.TotalHours)
+            : age.TotalDays < 7 ? Strings.Format(Strings.Age_Days, (int)age.TotalDays)
+            : published.ToLocalTime().ToString("d", CultureInfo.CurrentCulture);
     }
 }
