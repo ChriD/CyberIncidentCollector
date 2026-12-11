@@ -39,7 +39,7 @@ public sealed class MetaConverter : IValueConverter
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is not Incident i) return "";
-        return string.Join("  ·  ", new[] { i.Source, Age(i.Published), i.CveText }.Where(s => s.Length > 0));
+        return string.Join("  ·  ", new[] { i.Source, Age(i.Published) }.Where(s => s.Length > 0));
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>

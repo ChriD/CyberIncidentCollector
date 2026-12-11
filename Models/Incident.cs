@@ -48,27 +48,55 @@ public sealed class Incident
     [JsonIgnore] public bool HasKeyword => MatchedKeywords.Count > 0;
     [JsonIgnore] public string KeywordText => string.Join(", ", MatchedKeywords);
 
+    /// <summary>Other reports of the same CVEs, merged into this one (set by the feed service on every merge).</summary>
+    [JsonIgnore] public List<Incident> Others { get; } = [];
+    [JsonIgnore] public bool HasOthers => Others.Count > 0;
+    [JsonIgnore] public string ReportsText => Strings.Format(Strings.Tag_Reports, Others.Count + 1);
+    [JsonIgnore] public IEnumerable<string> Sources => Others.Select(o => o.Source).Prepend(Source).Distinct();
+    [JsonIgnore] public string SourcesText => string.Join("\n", Sources);
+
     /// <summary>Carries details loaded later (NVD, EPSS) over to the freshly fetched copy of the same incident.</summary>
     public void TakeEnrichmentFrom(Incident previous)
     {
         if (!previous.Enriched || ReferenceEquals(previous, this)) return;
 
-        Cvss ??= previous.Cvss;
-        Epss ??= previous.Epss;
-        Exploited |= previous.Exploited;
-        ExploitPublic |= previous.ExploitPublic;
-        if (Summary.Length == 0) Summary = previous.Summary;
+        CopyDetailsFrom(previous);
+        Enriched = true;
+    }
+
+    /// <summary>Merges another report of the same CVEs into this one, keeping the worst-case facts.</summary>
+    public void Absorb(Incident other)
+    {
+        CopyDetailsFrom(other);
+        foreach (var cve in other.Cves) Cves.AddDistinct(cve);
+        Cvss = Max(Cvss, other.Cvss);
+        Epss = Max(Epss, other.Epss);
+        Severity ??= other.Severity;
+        Enriched |= other.Enriched;
+        if (Links.All(l => l.Url != other.Url))
+            Links.Add(new Link($"{other.Source}: {other.Title}", other.Url));
+        Others.Add(other);
+    }
+
+    private static double? Max(double? a, double? b) => a is null ? b : b is null ? a : Math.Max(a.Value, b.Value);
+
+    private void CopyDetailsFrom(Incident other)
+    {
+        Cvss ??= other.Cvss;
+        Epss ??= other.Epss;
+        Exploited |= other.Exploited;
+        ExploitPublic |= other.ExploitPublic;
+        if (Summary.Length == 0) Summary = other.Summary;
         foreach (var (target, source) in new[]
                  {
-                     (Affected, previous.Affected), (Exploitation, previous.Exploitation),
-                     (ExploitAvailability, previous.ExploitAvailability), (Actions, previous.Actions), (Fixes, previous.Fixes),
+                     (Affected, other.Affected), (Exploitation, other.Exploitation),
+                     (ExploitAvailability, other.ExploitAvailability), (Actions, other.Actions), (Fixes, other.Fixes),
                  })
         {
             foreach (var line in source) target.AddDistinct(line);
         }
-        foreach (var link in previous.Links.Where(l => Links.All(own => own.Url != l.Url)))
+        foreach (var link in other.Links.Where(l => Links.All(own => own.Url != l.Url)))
             Links.Add(link);
-        Enriched = true;
     }
 
     /// <summary>Records which of the user's keywords appear in title, summary, affected products or CVEs.</summary>
@@ -109,6 +137,10 @@ public sealed class Incident
         1 => Cves[0],
         _ => $"{Cves[0]} +{Cves.Count - 1}",
     };
+
+    /// <summary>All CVEs for the list's own CVE line, which is always shown so every row has the same height.</summary>
+    [JsonIgnore]
+    public string CveLine => Cves.Count == 0 ? Strings.Cve_None : string.Join(", ", Cves);
 
     /// <summary>Source-provided actions, completed with generic advice derived from the known facts.</summary>
     public IEnumerable<string> Recommendations()

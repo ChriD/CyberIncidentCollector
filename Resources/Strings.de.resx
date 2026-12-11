@@ -73,6 +73,12 @@
   <data name="Main_NewTip" xml:space="preserve">
     <value>Neu</value>
   </data>
+  <data name="Tag_Reports" xml:space="preserve">
+    <value>{0} Meldungen</value>
+  </data>
+  <data name="Cve_None" xml:space="preserve">
+    <value>Keine CVE</value>
+  </data>
   <data name="Tag_Exploited" xml:space="preserve">
     <value>AUSGENUTZT</value>
   </data>

@@ -89,7 +89,11 @@ public sealed class FeedService
         var fresh = new List<Incident>();
         foreach (var incident in Incidents)
         {
-            if (_seen.Add(incident.Key) && !baseline && !incident.IsDone)
+            // Add every key of a merged group, so a later report of a known CVE does not count as new
+            var unseen = false;
+            foreach (var report in incident.Others.Prepend(incident))
+                unseen |= _seen.Add(report.Key);
+            if (unseen && !baseline && !incident.IsDone)
             {
                 incident.IsNew = true;
                 fresh.Add(incident);
@@ -133,14 +137,58 @@ public sealed class FeedService
 
         foreach (var incident in all)
         {
-            incident.IsDone = IsDone(incident);
-            incident.MatchKeywords(Keywords);
+            incident.Others.Clear();
             if (kev is null || incident.Source == kev.Name) continue;
             foreach (var cve in incident.Cves)
                 if (kev.Catalog.TryGetValue(cve, out var entry))
                     CisaKevSource.Apply(incident, entry);
         }
-        Incidents = all.OrderByDescending(i => i.Published).ToList();
+
+        var merged = GroupByCve(all);
+        foreach (var incident in merged)
+        {
+            incident.IsDone = IsDone(incident);
+            incident.MatchKeywords(Keywords);
+        }
+        Incidents = merged.OrderByDescending(i => i.Published).ToList();
+    }
+
+    /// <summary>
+    /// Merges reports that share a CVE (also transitively: A and B share one CVE, B and C another) into one incident.
+    /// The structured advisory (not a news/RSS item) wins, then the newest; the others are absorbed into it.
+    /// </summary>
+    private List<Incident> GroupByCve(List<Incident> all)
+    {
+        var parent = Enumerable.Range(0, all.Count).ToArray();
+        int Root(int i)
+        {
+            while (parent[i] != i) i = parent[i] = parent[parent[i]];
+            return i;
+        }
+
+        var firstWithCve = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < all.Count; i++)
+        {
+            foreach (var cve in all[i].Cves)
+            {
+                if (firstWithCve.TryGetValue(cve, out var j)) parent[Root(i)] = Root(j);
+                else firstWithCve[cve] = i;
+            }
+        }
+
+        var news = _sources.OfType<RssSource>().Select(s => s.Name).ToHashSet();
+        var result = new List<Incident>();
+        foreach (var group in Enumerable.Range(0, all.Count).GroupBy(Root, i => all[i]))
+        {
+            var reports = group
+                .OrderByDescending(i => i.IsVulnerability)
+                .ThenBy(i => news.Contains(i.Source))
+                .ThenByDescending(i => i.Published)
+                .ToList();
+            foreach (var other in reports.Skip(1)) reports[0].Absorb(other);
+            result.Add(reports[0]);
+        }
+        return result;
     }
 
     public async Task SaveCacheAsync()

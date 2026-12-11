@@ -240,7 +240,7 @@ public partial class MainWindow : Window
         var query = SearchBox.Text.Trim();
         return query.Length == 0
             || i.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || i.Source.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || i.Sources.Any(s => s.Contains(query, StringComparison.OrdinalIgnoreCase))
             || i.Cves.Any(c => c.Contains(query, StringComparison.OrdinalIgnoreCase))
             || i.Affected.Any(a => a.Contains(query, StringComparison.OrdinalIgnoreCase));
     }
@@ -310,7 +310,7 @@ public partial class MainWindow : Window
         _advancedFilter = i =>
             (from is null || i.Published >= from)
             && (to is null || i.Published < to)
-            && (source is null || i.Source == source)
+            && (source is null || i.Sources.Contains(source))
             && i.Level >= minLevel
             && (!cve || i.Cves.Count > 0)
             && (!fix || i.Fixes.Count > 0)
@@ -327,7 +327,7 @@ public partial class MainWindow : Window
     private void UpdateSourceFilter()
     {
         var selected = SourceFilter.SelectedItem as string;
-        var names = _incidents.Select(i => i.Source).Distinct().Order().ToList();
+        var names = _incidents.SelectMany(i => i.Sources).Distinct().Order().ToList();
 
         _updatingSourceFilter = true;
         SourceFilter.ItemsSource = names.Prepend(AllSources).ToList();
@@ -504,7 +504,7 @@ public partial class MainWindow : Window
 
     private void RenderDetail(Incident i)
     {
-        DetailMeta.Text = $"{i.Source}  ·  {i.Published.ToLocalTime():g}";
+        DetailMeta.Text = $"{string.Join(", ", i.Sources)}  ·  {i.Published.ToLocalTime():g}";
         DetailTitle.Text = i.Title;
 
         DetailTags.Children.Clear();

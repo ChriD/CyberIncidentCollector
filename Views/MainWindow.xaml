@@ -61,7 +61,7 @@
                                  Fill="{DynamicResource AccentFillColorDefaultBrush}"
                                  Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}}"
                                  ToolTip="{x:Static res:Strings.Main_NewTip}" />
-                        <!-- Fixed two-line title and one info line: every row has the same height -->
+                        <!-- Fixed two-line title, one info line and one CVE line: every row has the same height -->
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"
                                    TextTrimming="CharacterEllipsis" Height="38"
                                    LineHeight="19" LineStackingStrategy="BlockLineHeight"
@@ -76,10 +76,18 @@
                                 Visibility="{Binding Exploited, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Text="{x:Static res:Strings.Tag_Exploited}" Foreground="White" FontSize="10" FontWeight="SemiBold" />
                         </Border>
+                        <Border DockPanel.Dock="Left" Style="{StaticResource Tag}" Margin="0,0,6,0" Background="#6B6B6B"
+                                Visibility="{Binding HasOthers, Converter={StaticResource BoolToVisibility}}"
+                                ToolTip="{Binding SourcesText}">
+                            <TextBlock Text="{Binding ReportsText}" Foreground="White" FontSize="10" FontWeight="SemiBold" />
+                        </Border>
                         <TextBlock Text="{Binding Converter={StaticResource Meta}}" FontSize="11"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </DockPanel>
+                    <TextBlock Text="{Binding CveLine}" ToolTip="{Binding CveLine}" Height="15" FontSize="10"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                 </StackPanel>
 
                 <!-- Not focusable: a focused checkbox in a removed row makes the list scroll to another row -->

@@ -47,6 +47,8 @@ public static class Strings
 
     public static string Tag_Exploited => Get();
     public static string Tag_ActivelyExploited => Get();
+    public static string Cve_None => Get();
+    public static string Tag_Reports => Get();
 
     public static string Action_CheckOff => Get();
     public static string Action_Reopen => Get();
